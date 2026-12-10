@@ -19,7 +19,8 @@ env:
 jobs:
   e2e:
     name: Playwright E2E
-    runs-on: ubuntu-latest
+    # Pinned: Playwright's --with-deps can't install its fonts on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       # Needs read access to the backend/frontend repos and, for dispatch runs,

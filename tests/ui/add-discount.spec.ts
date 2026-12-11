@@ -174,6 +174,7 @@ test.describe('Saving a discount', () => {
         const discount = newDiscount();
         testDiscounts.track(discount.code);
         await addDiscountPage.save(discount);
+        await expect(page).toHaveURL(/\/discounts$/);
 
         await page.reload();
 

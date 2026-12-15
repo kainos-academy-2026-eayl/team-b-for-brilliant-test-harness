@@ -118,9 +118,42 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
+      - name: Test summary generation
+        id: summary-test
+        continue-on-error: true
+        working-directory: team-b-for-brilliant-test-harness
+        run: node --test .github/e2e/test-summary.test.mjs
+
       - name: Run Playwright tests
         working-directory: team-b-for-brilliant-test-harness
-        run: npx playwright test --reporter=list,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-results.json
+        run: npx playwright test --reporter=list,html,json
+
+      - name: Summarize Playwright tests
+        id: test-summary
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: team-b-for-brilliant-test-harness
+        run: |
+          node .github/e2e/test-summary.mjs test-results/playwright-results.json test-summary.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test totals
+        id: totals-upload
+        if: ${{ !cancelled() && steps.test-summary.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-totals
+          path: team-b-for-brilliant-test-harness/test-summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Report unavailable test totals
+        if: ${{ !cancelled() && (steps.summary-test.outcome == 'failure' || steps.test-summary.outcome == 'failure' || steps.totals-upload.outcome == 'failure') }}
+        run: |
+          echo "::warning::Playwright summary generation or upload failed. Check the preceding steps."
+          echo "Playwright summary generation or upload failed. Check the preceding steps." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}

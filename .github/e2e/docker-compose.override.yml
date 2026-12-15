@@ -11,3 +11,9 @@ services:
   backend:
     ports:
       - "3000:3000"
+    environment:
+      RATE_LIMIT_DISABLED: 'true'
+      
+  frontend:
+    environment:
+      RATE_LIMIT_DISABLED: 'true'

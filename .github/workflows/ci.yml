@@ -1,5 +1,5 @@
 name: CI
-run-name: ${{ github.event.client_payload.request_id || github.event.action || github.event_name }}
+run-name: ${{ github.event.client_payload.pr_title && format('{0} [{1}]', github.event.client_payload.pr_title, github.event.client_payload.request_id) || github.event.client_payload.request_id || github.event.action || github.event_name }}
 
 on:
   push:

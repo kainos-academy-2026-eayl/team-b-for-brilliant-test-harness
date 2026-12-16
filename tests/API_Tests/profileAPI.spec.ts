@@ -50,7 +50,7 @@ async function accountCookie(request: APIRequestContext, token: string) {
     );
     if (!browserState) throw new Error('Browser state cookie not found after loading account page');
     return {
-        Cookie: `access_token=${token}; browser_state=${encodeURIComponent(browserState.value)}`,
+        Cookie: `access_token=${token}; browser_state=${browserState.value}`,
     };
 }
 

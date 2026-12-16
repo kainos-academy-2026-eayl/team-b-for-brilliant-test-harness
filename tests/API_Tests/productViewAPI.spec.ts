@@ -52,7 +52,7 @@ async function getFrontendCookies(request: APIRequestContext, token: string) {
     );
     if (!browserState) throw new Error('Browser state cookie not found after loading product page');
 
-    return `access_token=${token}; browser_state=${encodeURIComponent(browserState.value)}`;
+    return `access_token=${token}; browser_state=${browserState.value}`;
 }
 
 test.describe('Product detail page API @productView @api', () => {
